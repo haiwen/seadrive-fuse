@@ -3176,6 +3176,22 @@ seaf_sync_manager_ignored_on_checkout (const char *file_path, IgnoreReason *igno
 {
     gboolean ret = FALSE;
 
+    char **components = g_strsplit (file_path, "/", -1);
+    int n_comps = g_strv_length (components);
+    int j = 0;
+    char *file_name;
+
+    for (; j < n_comps; ++j) {
+        file_name = components[j];
+        if (g_strcmp0(file_name, ".") == 0 || g_strcmp0(file_name, "..") == 0) {
+            ret = TRUE;
+            if (ignore_reason)
+                *ignore_reason = IGNORE_REASON_INVALID_CHARACTER;
+            break;
+        }
+    }
+    g_strfreev (components);
+
     return ret;
 }
 
