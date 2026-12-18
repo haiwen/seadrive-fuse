@@ -644,7 +644,9 @@ handle_file_lock (json_t *content)
             type = LOCKED_MANUAL;
 
         seaf_filelock_manager_lock_file (seaf->filelock_mgr, repo_id, path, type);
-        seaf_filelock_manager_update_timestamp (seaf->filelock_mgr, repo_id, (gint64)time(NULL));
+        // The local timestamp is always set to 1 because the client and server clocks may not be synchronized and can differ by a few seconds.
+        // As a result, when using the notification server, the client will always request the complete list of file locks and folder permissions.
+        seaf_filelock_manager_update_timestamp (seaf->filelock_mgr, repo_id, 1);
         seaf_account_free (account);
     } else if (g_strcmp0 (change_event, "unlocked") == 0) {
         if (seaf_filelock_manager_get_lock_status (seaf->filelock_mgr, repo_id, path) == FILE_NOT_LOCKED) {
@@ -737,7 +739,7 @@ handle_folder_perm (json_t *content)
             seaf_repo_manager_update_folder_perm (seaf->repo_mgr, repo_id,
                                                   FOLDER_PERM_TYPE_USER,
                                                   perm);
-            seaf_repo_manager_update_folder_perm_timestamp (seaf->repo_mgr, repo_id, (gint64)time(NULL));
+            seaf_repo_manager_update_folder_perm_timestamp (seaf->repo_mgr, repo_id, 1);
         } else if (g_strcmp0 (change_event, "del") == 0)
             seaf_repo_manager_delete_folder_perm (seaf->repo_mgr, repo_id,
                                                   FOLDER_PERM_TYPE_USER,
@@ -747,7 +749,7 @@ handle_folder_perm (json_t *content)
             seaf_repo_manager_update_folder_perm (seaf->repo_mgr, repo_id,
                                                   FOLDER_PERM_TYPE_GROUP,
                                                   perm);
-            seaf_repo_manager_update_folder_perm_timestamp (seaf->repo_mgr, repo_id, (gint64)time(NULL));
+            seaf_repo_manager_update_folder_perm_timestamp (seaf->repo_mgr, repo_id, 1);
         } else if (g_strcmp0 (change_event, "del") == 0)
             seaf_repo_manager_delete_folder_perm (seaf->repo_mgr, repo_id,
                                                   FOLDER_PERM_TYPE_GROUP,
@@ -1061,6 +1063,8 @@ seaf_notif_manager_subscribe_repo (SeafNotifManager *mgr, SeafRepo *repo)
     g_hash_table_insert (server->subscriptions, sub_id, sub_id);
     pthread_mutex_unlock (&server->sub_lock);
 
+    // The notification server only delivers newly added locks and permissions after subscription.
+    // Therefore, the client must fetch the complete list of locks and permissions once after subscribing to ensure that no existing entries are missed.
     seaf_sync_manager_check_locks_and_folder_perms (seaf->sync_mgr, server->server_url);
 
     seaf_debug ("Successfully subscribe repo %s\n", repo->id);
