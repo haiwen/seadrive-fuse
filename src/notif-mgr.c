@@ -645,7 +645,8 @@ handle_file_lock (json_t *content)
 
         seaf_filelock_manager_lock_file (seaf->filelock_mgr, repo_id, path, type);
         // The local timestamp is always set to 1 because the client and server clocks may not be synchronized and can differ by a few seconds.
-        // As a result, when using the notification server, the client will always request the complete list of file locks and folder permissions.
+        // As a result, if notification server is used, when the client needs to get full sync of file locks and folder perms (e.g. after reconnecting
+		// notification server), it will get the full list of file locks and folder perms.
         seaf_filelock_manager_update_timestamp (seaf->filelock_mgr, repo_id, 1);
         seaf_account_free (account);
     } else if (g_strcmp0 (change_event, "unlocked") == 0) {
