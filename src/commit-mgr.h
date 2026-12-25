@@ -111,7 +111,7 @@ seaf_commit_manager_add_commit (SeafCommitManager *mgr, SeafCommit *commit);
 
 /**
  * Delete a commit from commit manager and permanently remove it from disk.
- * A commit object to be deleted should have ref cournt <= 1.
+ * A commit object to be deleted should have ref count <= 1.
  * Not MT safe.
  */
 void
@@ -146,7 +146,7 @@ seaf_commit_manager_get_commit_compatible (SeafCommitManager *mgr,
 /**
  * Traverse the commits DAG start from head in topological order.
  * The ordering is based on commit time.
- * return FALSE if some commits is missing, TRUE otherwise.
+ * return FALSE if some commits are missing, TRUE otherwise.
  */
 gboolean
 seaf_commit_manager_traverse_commit_tree (SeafCommitManager *mgr,
@@ -158,8 +158,8 @@ seaf_commit_manager_traverse_commit_tree (SeafCommitManager *mgr,
                                           gboolean skip_errors);
 
 /*
- * The same as the above function, but stops traverse down if parent commit
- * doesn't exists, instead of returning error.
+ * The same as the above function, but stops traversing down if parent commit
+ * doesn't exist, instead of returning error.
  */
 gboolean
 seaf_commit_manager_traverse_commit_tree_truncated (SeafCommitManager *mgr,

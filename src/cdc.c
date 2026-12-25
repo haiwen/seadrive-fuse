@@ -146,7 +146,7 @@ int file_chunk_cdc(int fd_src,
 
     /* buf: a fix-sized buffer.
      * cur: data behind (inclusive) this offset has been scanned.
-     *      cur + 1 is the bytes that has been scanned.
+     *      cur + 1 is the number of bytes that have been scanned.
      * tail: length of data loaded into memory. buf[tail] is invalid.
      */
     tail = cur = 0;
