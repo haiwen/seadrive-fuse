@@ -684,6 +684,14 @@ fetch_file_worker (gpointer data, gpointer user_data)
      * mtime. On Windows, closing an fd will update file mtime.
      */
     gboolean notified_download_start = file_handle->notified_download_start;
+
+    /* Remove the task from cache_tasks before freeing its handle, so
+     * file_cache_mgr_get_download_progress cannot dereference freed memory.
+     */
+    pthread_mutex_lock (&priv->task_lock);
+    g_hash_table_remove (priv->cache_tasks, file_key);
+    pthread_mutex_unlock (&priv->task_lock);
+
     free_cached_file_handle (file_handle);
     file_handle = NULL;
 
