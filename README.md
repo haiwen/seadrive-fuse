@@ -7,7 +7,7 @@ SeaDrive daemon with FUSE interface
 sudo apt-get install autoconf automake libtool libevent-dev libcurl4-openssl-dev libgtk2.0-dev uuid-dev intltool libsqlite3-dev valac libjansson-dev libssl-dev
 ```
 
-First, you shoud get the latest source of [libsearpc](https://github.com/haiwen/libsearpc) with `v3.2-latest` tag and [seadrive-fuse](https://github.com/haiwen/seadrive-fuse).
+First, get the latest source of [libsearpc](https://github.com/haiwen/libsearpc) with `v3.2-latest` tag and [seadrive-fuse](https://github.com/haiwen/seadrive-fuse).
 
 To build [seadrive-fuse](https://github.com/haiwen/seadrive-fuse), you need first build [libsearpc](https://github.com/haiwen/libsearpc).
 ### libsearpc
@@ -19,11 +19,11 @@ cd libsearpc
 make
 sudo make install
 ```
-To build [seadrive-fuse](https://github.com/haiwen/seadrive-fuse), you need build [libwebsockets](https://github.com/warmcat/libwebsockets).
+
 ### libwebsockets
-Also you can build a higher version of libwebsockets by yourself.
-Since version 2.0.28, SeaDrive requires libwebsockets version >= 4.0.20. If the version provided by your distribution is lower than the required version, you can choose to disable this function by set --enable-ws to no.
-You can also build a higher version of libwebsockets by yourself.
+WebSocket support is enabled by default. Since SeaDrive 2.0.28 it requires [libwebsockets](https://github.com/warmcat/libwebsockets) 4.0.20 or newer.
+To build without WebSocket support, skip this dependency and use `./configure --enable-ws=no` instead of `./configure` in the seadrive-fuse step below.
+For WebSocket support, install a compatible development package from your distribution or build libwebsockets from source as follows.
 
 ```
 git clone --branch=v4.3.0 https://github.com/warmcat/libwebsockets
